@@ -120,7 +120,11 @@ drug-dosage-calculator/
 ├── data/
 │   ├── calculation_history.json   # Saved calculations (auto-generated)
 │   └── user_preferences.json      # User settings (auto-generated)
-├── DrugCalculator-ctk-windows.spec # PyInstaller build config
+├── tests/                         # Unit tests
+├── paper/                         # JOSS paper draft (paper.md, paper.bib)
+├── DrugCalculator-ctk-windows.spec # PyInstaller build config (Windows)
+├── DrugCalculator-macos.spec      # PyInstaller build config (macOS)
+├── CITATION.cff                   # Citation metadata
 ├── README.md
 ├── LICENSE
 └── pyproject.toml
@@ -154,11 +158,11 @@ MIT License - See [LICENSE](LICENSE) file for details
 
 ## Citation
 
-If you use this tool in your research, please cite:
+If you use this tool in your research, please cite it. Click **"Cite this repository"** in the right sidebar of this page to get the citation in APA or BibTeX format (from [CITATION.cff](CITATION.cff)).
 
 ```
-Strasser, S. (2025). Drug Concentration Calculator - Lab Edition. 
-GitHub repository: https://github.com/steffiAI/drug-dosage-calculator
+Strasser, S. Drug Concentration Calculator.
+https://github.com/steffiAI/drug-dosage-calculator
 ```
 
 ## Contact
@@ -170,6 +174,18 @@ GitHub repository: https://github.com/steffiAI/drug-dosage-calculator
 ## Acknowledgments
 
 Built with the goal of making lab work more efficient and reducing calculation errors in drug preparation.
+
+The idea for this tool arose during my bachelor's thesis in the lab of Kamyar Hadian at Helmholtz Munich. I thank him and the whole lab for their support, and Michael Groll (Technical University of Munich) for supervising the thesis.
+
+This project builds on these open-source tools and resources:
+- [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) for the interface
+- [Pillow](https://github.com/python-pillow/Pillow) for loading the icons
+- [PubChemPy](https://github.com/mcs07/PubChemPy) and the [PubChem](https://pubchem.ncbi.nlm.nih.gov) database for the molecular weight lookup
+- [ReportLab](https://www.reportlab.com/opensource/) for the PDF protocols
+- [PyInstaller](https://pyinstaller.org) for the Windows and macOS apps
+- [uv](https://github.com/astral-sh/uv) for dependency management
+
+Generative AI (Claude, Anthropic) helped write and test the code.
 
 ---
 
