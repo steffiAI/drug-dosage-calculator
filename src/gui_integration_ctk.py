@@ -22,7 +22,7 @@ import customtkinter as ctk
 from pubchem_api import PubChemAPI
 from font_manager import FontManager
 
-# Color tokens, matching main_ctk.py's palette.
+# Color tokens, matching main.py's palette.
 BG = "#1E1E1E"
 ROW = "#2F2F2F"
 ROW_HOVER = "#3A3A3A"

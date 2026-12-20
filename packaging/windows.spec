@@ -1,12 +1,19 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller spec file for Drug Concentration Calculator - macOS Build
-Matches Windows spec but creates .app bundle for macOS
+PyInstaller spec for the Windows build.
+
+Build from the repository root:
+    uv run pyinstaller packaging/windows.spec
 """
+
+import os
+
+from PyInstaller.utils.hooks import collect_data_files
+
+ROOT = os.path.abspath(os.path.join(SPECPATH, '..'))
 
 block_cipher = None
 
-# Packages to exclude (same as Windows for consistency)
 excludes = [
     'numpy',
     'pandas',
@@ -16,7 +23,6 @@ excludes = [
     'jupyter',
     'notebook',
     'numba',
-    'PIL',
     'PyQt5',
     'zmq',
     'jedi',
@@ -31,19 +37,34 @@ excludes = [
     'setuptools',
     'distutils',
 ]
+# PIL is NOT excluded here - the CTk build needs it for CTkImage/Image.open,
+# unlike the old tkinter build.
 
 a = Analysis(
-    ['main.py'],
-    pathex=['src'],
+    [os.path.join(ROOT, 'main.py')],
+    pathex=[os.path.join(ROOT, 'src')],
     binaries=[],
-    datas=[],  # No icon needed in datas for macOS
+    datas=[
+        (os.path.join(ROOT, 'assets'), 'assets'),  # icon.ico, pill3.png, icons/ - matches _asset_path()'s lookup
+        *collect_data_files('customtkinter'),  # CTk's own fonts + theme JSONs
+    ],
     hiddenimports=[
         'pubchempy',
         'calculators',
         'data_storage',
         'formatters',
-        'gui_integration',
+        'gui_integration_ctk',
         'pubchem_api',
+        'font_manager',
+        'pdf_export',
+        'darkdetect',
+        'PIL._tkinter_finder',
+        'reportlab',
+        'reportlab.pdfgen',
+        'reportlab.lib.pagesizes',
+        'reportlab.lib.styles',
+        'reportlab.lib.units',
+        'reportlab.platypus',
     ],
     hookspath=[],
     hooksconfig={},
@@ -64,36 +85,18 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='DrugCalculator',
+    name='DrugCalculator-v3.2.0',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=False,  # No console window
+    console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-)
-
-# macOS-specific: Create .app bundle
-app = BUNDLE(
-    exe,
-    name='DrugCalculator.app',
-    bundle_identifier='com.steffi.drugcalculator',
-    version='2.1.1',
-    info_plist={
-        'CFBundleName': 'Drug Calculator',
-        'CFBundleDisplayName': 'Drug Calculator',
-        'CFBundleGetInfoString': 'Calculate drug concentrations for research',
-        'CFBundleVersion': '2.1.1',
-        'CFBundleShortVersionString': '2.1.1',
-        'NSHumanReadableCopyright': 'Copyright © 2025 Steffi',
-        'NSHighResolutionCapable': 'True',
-        'LSMinimumSystemVersion': '10.13.0',  # macOS High Sierra or later
-        'NSRequiresAquaSystemAppearance': 'False',  # Support dark mode
-    },
+    icon=os.path.join(ROOT, 'assets', 'icon.ico'),
 )

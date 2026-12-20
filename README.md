@@ -49,7 +49,7 @@ cd drug-dosage-calculator
 uv sync
 
 # Run the application
-uv run python main_ctk.py
+uv run python main.py
 ```
 
 ## Usage
@@ -107,7 +107,7 @@ Use this to dilute stock solutions to working concentrations:
 
 ```
 drug-dosage-calculator/
-├── main_ctk.py                    # Main GUI application (CustomTkinter)
+├── main.py                        # App entry point (CustomTkinter)
 ├── assets/                        # Icons, app icon, hero image
 ├── src/
 │   ├── calculators.py             # Core calculation functions
@@ -122,24 +122,29 @@ drug-dosage-calculator/
 │   └── user_preferences.json      # User settings (auto-generated)
 ├── tests/                         # Unit tests
 ├── paper/                         # JOSS paper draft (paper.md, paper.bib)
-├── DrugCalculator-ctk-windows.spec # PyInstaller build config (Windows)
-├── DrugCalculator-macos.spec      # PyInstaller build config (macOS)
+├── packaging/                     # PyInstaller build configs (Windows, macOS)
+├── CHANGELOG.md                   # Version history
 ├── CITATION.cff                   # Citation metadata
-├── README.md
+├── CONTRIBUTING.md                # How to contribute
 ├── LICENSE
-└── pyproject.toml
+├── README.md
+├── pyproject.toml                 # Project metadata and dependencies
+└── uv.lock                        # Locked dependency versions
 ```
 
 ## Building the Executable
 
 ```bash
-# Add PyInstaller to the project (one-time)
-uv add --dev pyinstaller
+# PyInstaller is included in the dev dependencies
+uv sync
 
-# Build using the spec file
-uv run python -m PyInstaller DrugCalculator-ctk-windows.spec
+# Windows (.exe)
+uv run pyinstaller packaging/windows.spec
 
-# Find the executable in dist/
+# macOS (.app)
+uv run pyinstaller packaging/macos.spec
+
+# Find the app in dist/
 ```
 
 ## Contributing
