@@ -1,9 +1,16 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller spec for the CustomTkinter build (main_ctk.py).
+PyInstaller spec for the macOS build (.app bundle).
+
+Build from the repository root:
+    uv run pyinstaller packaging/macos.spec
 """
 
+import os
+
 from PyInstaller.utils.hooks import collect_data_files
+
+ROOT = os.path.abspath(os.path.join(SPECPATH, '..'))
 
 block_cipher = None
 
@@ -25,7 +32,6 @@ excludes = [
     'certifi',
     'lxml',
     'openpyxl',
-    'win32com',
     'pytest',
     'setuptools',
     'distutils',
@@ -34,11 +40,11 @@ excludes = [
 # unlike the old tkinter build.
 
 a = Analysis(
-    ['main_ctk.py'],
-    pathex=['src'],
+    [os.path.join(ROOT, 'main.py')],
+    pathex=[os.path.join(ROOT, 'src')],
     binaries=[],
     datas=[
-        ('assets', 'assets'),  # icon.ico, pill3.png, icons/ - matches _asset_path()'s lookup
+        (os.path.join(ROOT, 'assets'), 'assets'),  # icon.ico, pill3.png, icons/ - matches _asset_path()'s lookup
         *collect_data_files('customtkinter'),  # CTk's own fonts + theme JSONs
     ],
     hiddenimports=[
@@ -74,11 +80,9 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
     [],
-    name='DrugCalculator-v3.2.0',
+    exclude_binaries=True,
+    name='DrugCalculator',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -91,5 +95,31 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='assets/icon.ico',
+    icon=os.path.join(ROOT, 'assets', 'appicon.png'),
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    name='DrugCalculator',
+)
+
+app = BUNDLE(
+    coll,
+    name='DrugCalculator.app',
+    icon=os.path.join(ROOT, 'assets', 'appicon.png'),
+    bundle_identifier='com.steffiai.drugcalculator',
+    version='3.2.0',
+    info_plist={
+        'CFBundleName': 'Drug Calculator',
+        'CFBundleDisplayName': 'Drug Calculator',
+        'CFBundleShortVersionString': '3.2.0',
+        'CFBundleVersion': '3.2.0',
+        'NSHighResolutionCapable': True,
+        'NSRequiresAquaSystemAppearance': False,
+    },
 )
