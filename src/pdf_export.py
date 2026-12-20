@@ -10,6 +10,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
+from xml.sax.saxutils import escape
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
@@ -169,7 +170,7 @@ class PDFExporter:
         else:
             story.append(Paragraph("WORKING SOLUTION PREPARATION PROTOCOL", title_style))
 
-        story.append(Paragraph(f"Drug: {drug_name}", subtitle_style))
+        story.append(Paragraph(f"Drug: {escape(drug_name)}", subtitle_style))
 
         # Compound information section
         story.append(Paragraph("COMPOUND INFORMATION", section_style))
@@ -270,7 +271,7 @@ class PDFExporter:
              Paragraph(f"WEIGH {format_result_with_unit(results.get('mass_mg', 0), 'mg')} of compound", body_style)],
             [Paragraph("<b>2.</b>", body_style),
              Paragraph(f"DISSOLVE in {format_number(inputs.get('target_volume', 0))} "
-                      f"{inputs.get('volume_unit', '?')} {solvent or 'solvent'}", body_style)],
+                      f"{inputs.get('volume_unit', '?')} {escape(solvent or 'solvent')}", body_style)],
         ]
 
         protocol_table = Table(protocol_data, colWidths=[0.4*inch, 6.1*inch])
@@ -295,7 +296,7 @@ class PDFExporter:
             [Paragraph("<b>1.</b>", body_style),
              Paragraph(f"TAKE {format_result_with_unit(stock_vol, stock_vol_unit)} of stock solution", body_style)],
             [Paragraph("<b>2.</b>", body_style),
-             Paragraph(f"ADD {format_result_with_unit(solvent_vol, solvent_vol_unit)} of {solvent or 'solvent'}", body_style)],
+             Paragraph(f"ADD {format_result_with_unit(solvent_vol, solvent_vol_unit)} of {escape(solvent or 'solvent')}", body_style)],
         ]
 
         protocol_table = Table(protocol_data, colWidths=[0.4*inch, 6.1*inch])
@@ -434,9 +435,9 @@ class PDFExporter:
 
             # Protocol number and title
             if calc_type == "Stock from Powder":
-                protocol_title = f"Protocol {idx}: Stock Solution - {drug_name}"
+                protocol_title = f"Protocol {idx}: Stock Solution - {escape(drug_name)}"
             else:
-                protocol_title = f"Protocol {idx}: Working Solution - {drug_name}"
+                protocol_title = f"Protocol {idx}: Working Solution - {escape(drug_name)}"
 
             story.append(Paragraph(protocol_title, protocol_title_style))
 
