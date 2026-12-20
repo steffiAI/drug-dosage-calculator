@@ -1,0 +1,74 @@
+name: We use this in our lab
+description: Tell us that your lab uses the Drug Concentration Calculator. It takes 2 minutes and helps keep the tool maintained.
+title: "[Lab use] "
+labels: ["lab-use"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for using the Drug Concentration Calculator! Knowing who uses it helps to keep it maintained and to show its value to the research community.
+
+        **Note:** this form creates a public issue. Only share what you are happy to make public.
+  - type: input
+    id: lab
+    attributes:
+      label: Lab or group
+      description: Name of the lab, group or core facility
+      placeholder: e.g. Smith Lab, Department of Pharmacology
+    validations:
+      required: true
+  - type: input
+    id: institution
+    attributes:
+      label: Institution
+      placeholder: e.g. Technical University of Munich
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: Research field
+      multiple: true
+      options:
+        - Pharmacology / drug screening
+        - Cell biology / cell culture
+        - Organoids
+        - Microbiology / antibiotics
+        - Virology
+        - Oncology
+        - Chemistry / chemical biology
+        - Teaching
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: What do you use it for?
+      description: For example, which solutions you prepare and how often
+      placeholder: e.g. We prepare DMSO stocks for our weekly compound screens and dilution series for dose-response curves.
+    validations:
+      required: true
+  - type: dropdown
+    id: since
+    attributes:
+      label: How long have you been using it?
+      options:
+        - Less than a month
+        - 1–6 months
+        - More than 6 months
+  - type: textarea
+    id: publications
+    attributes:
+      label: Publications or preprints (optional)
+      description: If the tool helped with work that is published or in preparation, please add a link or DOI.
+  - type: textarea
+    id: wishes
+    attributes:
+      label: What would make it more useful for you? (optional)
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Permission
+      options:
+        - label: I agree that my lab may be named as a user of the Drug Concentration Calculator (for example in the README or in publications about the tool).

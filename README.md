@@ -144,13 +144,9 @@ uv run python -m PyInstaller DrugCalculator-ctk-windows.spec
 
 ## Contributing
 
-Contributions are welcome! This project is maintained by a researcher to help other researchers streamline their lab workflows.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report bugs, request features and contribute code.
 
-**Areas for contribution:**
-- Additional calculator types
-- Enhanced UI/UX
-- Bug fixes
-- Documentation improvements
+**Does your lab use the calculator?** Please tell us through the short [We use this in our lab](https://github.com/steffiAI/drug-dosage-calculator/issues/new?template=we-use-this.yml) form. It helps to keep the tool maintained.
 
 ## License
 
