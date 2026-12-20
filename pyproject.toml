@@ -6,7 +6,7 @@ dependencies = [
     "customtkinter>=6.0.0",
     "pillow>=13.0.0",
     "pubchempy==1.0.5",
-    "reportlab>=4.0.0",
+    "reportlab>=5.1.3",
     "truststore>=0.10.5",
 ]
 
