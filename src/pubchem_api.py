@@ -8,8 +8,18 @@ Author: Steffi
 Created: 2025
 """
 
-import pubchempy as pcp
 import json
+import urllib.error
+
+import pubchempy as pcp
+
+try:
+    # Use the operating system's certificate store, so lookups also work behind
+    # antivirus HTTPS scanning or institutional proxies with their own certificates.
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
 import re
 from pathlib import Path
 from typing import Optional, Dict, List, Tuple
@@ -18,6 +28,10 @@ from datetime import datetime
 
 class ChemicalLookupError(Exception):
     """Custom exception for chemical database lookup errors."""
+
+
+class PubChemConnectionError(ChemicalLookupError):
+    """PubChem could not be reached (no internet, certificate problem, server busy)."""
     pass
 
 
@@ -248,6 +262,11 @@ class PubChemAPI:
             
             return result
             
+        except pcp.NotFoundError:
+            return None
+        except (urllib.error.URLError, OSError, pcp.ServerBusyError,
+                pcp.TimeoutError, pcp.ServerError) as e:
+            raise PubChemConnectionError(f"Could not reach PubChem: {e}") from e
         except Exception as e:
             raise ChemicalLookupError(
                 f"Error looking up '{identifier}' as {id_type}: {str(e)}"
@@ -294,6 +313,8 @@ class PubChemAPI:
             result = self.lookup(identifier, id_type)
             if result:
                 return result, attempted_strategies
+        except PubChemConnectionError:
+            raise
         except ChemicalLookupError:
             pass
         
@@ -307,6 +328,8 @@ class PubChemAPI:
                 result = self.lookup(cleaned, id_type)
                 if result:
                     return result, attempted_strategies
+            except PubChemConnectionError:
+                raise
             except ChemicalLookupError:
                 pass
         
@@ -320,6 +343,8 @@ class PubChemAPI:
                 result = self.lookup(cid_candidate, 'cid')
                 if result:
                     return result, attempted_strategies
+            except PubChemConnectionError:
+                raise
             except ChemicalLookupError:
                 pass
         
