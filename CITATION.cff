@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Drug Concentration Calculator"
+type: software
+authors:
+  - family-names: "Strasser"
+    given-names: "Stefanie"
+    orcid: "https://orcid.org/0000-0003-3968-1192"
+    affiliation: "Independent researcher, Munich, Germany"
+abstract: "Desktop application for calculating stock and working solutions in the laboratory, with PubChem molecular-weight lookup, calculation history and PDF protocol export."
+repository-code: "https://github.com/steffiAI/drug-dosage-calculator"
+license: MIT
+keywords:
+  - laboratory
+  - pharmacology
+  - dilution
+  - cell culture
+  - Python
