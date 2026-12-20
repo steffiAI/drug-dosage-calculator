@@ -47,7 +47,7 @@ The source code is available at <https://github.com/steffiAI/drug-dosage-calcula
 
 # AI usage disclosure
 
-Generative AI (Claude, Anthropic) was used to help write and test the source code and to draft this paper. The author designed the tool, reviewed all code and text, and takes full responsibility for the software and the manuscript.
+Generative AI (Claude, Anthropic) was used to help write and test the source code, to design the interface icons and to draft this paper. The app icon was created with Gemini (Google). The author designed the tool, reviewed all code and text, and takes full responsibility for the software and the manuscript.
 
 # Acknowledgements
 
