@@ -386,8 +386,9 @@ class MolecularWeightLookupWidget:
         self.status_label.configure(text="Error", text_color=ERROR)
         messagebox.showerror(
             "Lookup Error",
-            f"An error occurred during lookup:\n\n{error_msg}\n\n"
-            "Please check your internet connection and try again.",
+            f"Could not look up the molecular weight:\n\n{error_msg}\n\n"
+            "Please check your internet connection and try again, "
+            "or enter the molecular weight manually.",
         )
 
     def _show_compound_info(self, result: dict, display_name: str) -> None:

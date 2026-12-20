@@ -33,7 +33,7 @@ General-purpose spreadsheets and online molarity calculators cover single calcul
 
 # Implementation
 
-The application is written in Python 3.11 [@python3] and uses Tkinter with CustomTkinter [@schimansky_customtkinter] for the interface, Pillow [@pillow] to load the interface icons, PubChemPy [@swain2017pubchempy] for the PubChem lookup and ReportLab [@reportlab] to generate the PDF protocols. The calculation functions are kept in a separate module (`src/calculators.py`) that has no graphical dependencies, so they can be reused and tested independently. Calculation history and user preferences are stored locally. PDF protocols are generated in `src/pdf_export.py`. Dependencies are managed with uv [@uv] and locked in `uv.lock`, which makes installations reproducible. Unit tests for the PubChem interface are provided in `tests/`, Standalone Windows and macOS applications are built with PyInstaller [@pyinstaller], the macOS build through a GitHub Actions workflow.
+The application is written in Python 3.11 [@python3] and uses Tkinter with CustomTkinter [@schimansky_customtkinter] for the interface, Pillow [@pillow] to load the interface icons, PubChemPy [@swain2017pubchempy] for the PubChem lookup and ReportLab [@reportlab] to generate the PDF protocols. The calculation functions are kept in a separate module (`src/calculators.py`) that has no graphical dependencies, so they can be reused and tested independently. Calculation history and user preferences are stored locally. PDF protocols are generated in `src/pdf_export.py`. Dependencies are managed with uv [@uv] and locked in `uv.lock`, which makes installations reproducible. Unit tests in `tests/` check the calculations against worked examples, equivalent unit combinations and the dilution relationship, and run automatically on Windows, macOS and Linux through GitHub Actions; further tests cover the PubChem interface. Standalone Windows and macOS applications are built with PyInstaller [@pyinstaller], the macOS build through a GitHub Actions workflow.
 
 The core relationship for a stock solution is
 
@@ -43,11 +43,11 @@ where $m$ is the mass of powder, $c$ the target molar concentration, $V$ the vol
 
 # Use and availability
 
-The source code is available at https://github.com/steffiAI/drug-dosage-calculator under the MIT license. Version 3.2.0 adds PDF export, multi-select export from the history, and adjustable font scaling. Pilot testing with research laboratories is planned to collect feedback from daily lab use.
+The source code is available at <https://github.com/steffiAI/drug-dosage-calculator> under the MIT license. Version 3.2.0 adds PDF export, multi-select export from the history, and adjustable font scaling. Pilot testing with research laboratories is planned to collect feedback from daily lab use.
 
 # AI usage disclosure
 
-Generative AI (Claude, Anthropic) was used to help write and test the source code and to draft this paper. The author designed the tool, reviewed all code and text, and takes full responsibility for the software and the manuscript.
+Generative AI (Claude, Anthropic) was used to help write and test the source code, to design the interface icons and to draft this paper. The app icon was created with Gemini (Google). The author designed the tool, reviewed all code and text, and takes full responsibility for the software and the manuscript.
 
 # Acknowledgements
 
