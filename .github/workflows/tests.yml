@@ -23,6 +23,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install pytest
-        run: python -m pip install pytest pubchempy==1.0.5 truststore
+        run: python -m pip install pytest pubchempy==1.0.5 truststore reportlab
       - name: Run tests
-        run: python -m pytest tests/test_calculations.py tests/test_lookup_errors.py -v
+        run: python -m pytest tests/test_calculations.py tests/test_lookup_errors.py tests/test_pdf_export.py -v
