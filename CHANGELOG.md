@@ -5,6 +5,23 @@ All notable changes to the Drug Dosage Calculator will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.1] - 2026-12-23
+
+### Fixed
+- Small amounts are no longer cut to two decimals: 0.0149 mg was shown as 0.01 mg
+- Volumes are rounded to steps that can be set on a P2, P20, P200 or P1000 pipette
+- Entered values are shown as entered: a molecular weight of 180.16 was shown as 180
+- Volumes entered in L are shown in mL or µL when they are small
+- PubChem lookup works on networks with their own security certificates
+
+### Added
+- Note in the results and the PDF when a volume is too small to pipette directly
+- Windows app is built and tested through GitHub Actions
+- `CITATION.cff`, contributing guide and security policy
+
+### Changed
+- Updated dependencies
+
 ## [3.2.0] - 2025-09-30
 
 ### Added
@@ -223,7 +240,7 @@ We use Semantic Versioning:
 - **MINOR** version (0.X.0): New functionality (backwards-compatible)
 - **PATCH** version (0.0.X): Bug fixes (backwards-compatible)
 
-Current: v3.2.0
+Current: v3.2.1
 
 ---
 

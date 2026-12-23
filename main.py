@@ -1,7 +1,7 @@
 """
 Drug Dosage Calculator - Main GUI Application (CustomTkinter migration).
 
-Version: v3.2.0.
+Version: v3.2.1.
 
 """
 
@@ -23,6 +23,7 @@ from calculators import calculate_stock_from_powder, calculate_dilution, validat
 from data_storage import CalculationHistory, UserPreferences  # noqa: E402
 from formatters import (  # noqa: E402
     format_number, validate_decimal_input, format_result_with_unit, convert_to_readable_unit,
+    pipetting_note,
 )
 from font_manager import FontManager  # noqa: E402
 from pdf_export import PDFExporter  # noqa: E402
@@ -44,7 +45,7 @@ INSET_TEXT = "#B9BEC3"
 FOOTER_COLOR = "#7D8287"
 SUCCESS = "#6FCF6F"
 
-APP_VERSION = "v3.2.0"
+APP_VERSION = "v3.2.1"
 COLUMN_WIDTH = 640
 
 HISTORY_COLUMN_LABELS = {
@@ -1013,11 +1014,14 @@ class DrugCalculatorApp:
             f"Drug:                {drug_name}\n"
             f"From Stock:          {format_number(stock_conc)} {stock_conc_unit}\n"
             f"Target:              {format_number(target_conc)} {target_conc_unit} in {format_number(target_vol)} {vol_unit}\n"
-            f"Dilution Factor:     {format_number(result['dilution_factor'])}x\n"
+            f"Dilution Factor:     {format_number(result['dilution_factor'], 'x')}x\n"
             f"Solvent:             {solvent or 'Not specified'}\n\n"
             f"TAKE:  {format_result_with_unit(stock_vol, stock_vol_unit)} of stock\n"
             f"ADD:   {format_result_with_unit(solvent_vol, solvent_vol_unit)} of {solvent or 'solvent'}\n"
         )
+        note = pipetting_note(stock_vol, stock_vol_unit)
+        if note:
+            content += f"\nNOTE:  {note}\n"
 
         calc_data = {
             'type': "Working from Stock",
@@ -1381,11 +1385,14 @@ class DrugCalculatorApp:
                 f"From Stock:          {format_number(inputs.get('stock_concentration', 0))} {stock_unit}\n"
                 f"Target:              {format_number(inputs.get('target_concentration', 0))} {target_unit} in "
                 f"{format_number(inputs.get('target_volume', 0))} {vol_unit}\n"
-                f"Dilution Factor:     {format_number(results.get('dilution_factor', 0))}x\n"
+                f"Dilution Factor:     {format_number(results.get('dilution_factor', 0), 'x')}x\n"
                 f"Solvent:             {solvent}\n\n"
                 f"TAKE:  {format_result_with_unit(stock_vol, stock_vol_unit)} of stock\n"
                 f"ADD:   {format_result_with_unit(solvent_vol, solvent_vol_unit)} of {solvent}\n"
             )
+            note = pipetting_note(stock_vol, stock_vol_unit)
+            if note:
+                content += f"\nNOTE:  {note}\n"
 
         calc_data = {
             'type': calc["calculation_type"],

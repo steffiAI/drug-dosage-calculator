@@ -10,6 +10,8 @@ authors:
 abstract: "Desktop application for calculating stock and working solutions in the laboratory, with PubChem molecular-weight lookup, calculation history and PDF protocol export."
 repository-code: "https://github.com/steffiAI/drug-dosage-calculator"
 license: MIT
+version: 3.2.1
+date-released: 2026-12-23
 keywords:
   - laboratory
   - pharmacology

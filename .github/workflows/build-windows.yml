@@ -1,0 +1,50 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: uv sync --locked
+
+    - name: Build Windows app
+      run: uv run pyinstaller packaging/windows.spec
+
+    - name: Check that the app starts
+      shell: pwsh
+      run: |
+        $exe = Get-ChildItem dist/DrugCalculator-v*.exe
+        $app = Start-Process $exe.FullName -PassThru
+        Start-Sleep -Seconds 25
+        $windows = Get-Process | Where-Object { $_.MainWindowTitle }
+        $windows | Select-Object ProcessName, MainWindowTitle | Format-Table
+        if ($app.HasExited) { throw "The app closed after start" }
+        $title = $windows | Where-Object { $_.ProcessName -like "DrugCalculator*" }
+        if (-not $title -or $title.MainWindowTitle -match "exception|error") { throw "The main window did not open" }
+        Stop-Process -Name "DrugCalculator*" -Force
+
+    - name: Upload app
+      uses: actions/upload-artifact@v7
+      with:
+        name: DrugCalculator-Windows
+        path: dist/DrugCalculator-v*.exe
+        retention-days: 30
