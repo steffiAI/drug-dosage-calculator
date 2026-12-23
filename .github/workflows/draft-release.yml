@@ -1,0 +1,41 @@
+name: Draft Release
+
+# Builds the Windows app from main and attaches it to a draft release.
+# The release notes are the matching section of CHANGELOG.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draft-release:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: uv sync --locked
+
+    - name: Run tests
+      run: uv run pytest tests/test_calculations.py tests/test_formatters.py tests/test_lookup_errors.py tests/test_pdf_export.py
+
+    - name: Build Windows app
+      run: uv run pyinstaller packaging/windows.spec
+
+    - name: Create draft release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version=$(grep -oP '^version: \K.*' CITATION.cff | tr -d '\r')
+        awk -v heading="## [$version]" 'index($0, "## [") == 1 {show = index($0, heading) == 1; next} show' CHANGELOG.md > notes.md
+        gh release create "v$version" "dist/DrugCalculator-v$version.exe" \
+          --draft --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md
