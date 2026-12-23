@@ -85,7 +85,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='DrugCalculator-v3.2.0',
+    name='DrugCalculator-v3.2.1',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

@@ -51,7 +51,7 @@ jobs:
           --icon-size 100 \
           --app-drop-link 425 120 \
           --no-internet-enable \
-          "DrugCalculator-v3.2.0-macOS.dmg" \
+          "DrugCalculator-v3.2.1-macOS.dmg" \
           "dist/DrugCalculator.app"
 
     - name: Upload app bundle

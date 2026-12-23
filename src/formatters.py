@@ -12,71 +12,148 @@ Author: Steffi
 Created: 2024-11-21
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
+
+# Finest step shown for a volume, from the volume setting of common pipettes
+# (P2, P20, P200, P1000). Each entry is (largest volume in µL, step in µL).
+PIPETTE_STEPS_UL = (
+    (Decimal("2"), Decimal("0.01")),
+    (Decimal("20"), Decimal("0.02")),
+    (Decimal("200"), Decimal("0.2")),
+)
+LARGE_VOLUME_STEP_UL = Decimal("1")
+SMALLEST_PIPETTE_VOLUME_UL = Decimal("0.2")
+
+MICROLITRES_PER_UNIT = {
+    "µL": Decimal("1"),
+    "µl": Decimal("1"),
+    "mL": Decimal("1000"),
+    "ml": Decimal("1000"),
+    "L": Decimal("1000000"),
+}
+
+
+def _round_significant(value, digits):
+    """Round a Decimal to a number of significant digits."""
+    return value.quantize(Decimal(1).scaleb(value.adjusted() - digits + 1), ROUND_HALF_UP)
+
+
+def _round_to_step(value, step):
+    """Round a Decimal to the nearest multiple of step."""
+    return (value / step).quantize(Decimal(1), ROUND_HALF_UP) * step
+
+
+def _round_volume(value, unit):
+    """Round a volume to what a pipette (below 1 mL) or a cylinder can measure."""
+    volume_ul = value * MICROLITRES_PER_UNIT[unit]
+    if volume_ul < SMALLEST_PIPETTE_VOLUME_UL:
+        return _round_significant(value, 3)
+    if unit in ("mL", "ml", "L") and volume_ul >= 1000:
+        return _round_significant(value, 4)
+    for largest_volume, step in PIPETTE_STEPS_UL:
+        if volume_ul <= largest_volume:
+            break
+    else:
+        step = LARGE_VOLUME_STEP_UL
+    return _round_to_step(volume_ul, step) / MICROLITRES_PER_UNIT[unit]
+
+
+def _round_mass(value):
+    """Round a mass in mg to 0.01 mg, keeping three digits below 1 mg."""
+    if value < 1:
+        return _round_significant(value, 3)
+    return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
+
 
 def format_number(value, unit=None):
     """
-    Format a number with appropriate decimal precision.
-    
-    Why this exists: Lab equipment has limited precision. Showing 
-    "499.0000 µl" is misleading because you can't measure that accurately.
-    
+    Format a number for display.
+
     Parameters
     ----------
     value : float
-        The number to format
+        The number to format.
     unit : str, optional
-        The unit (e.g., 'µl', 'mg'). Helps determine appropriate precision.
-        
+        Unit of a calculated amount: a volume ('µL', 'mL', 'L'), a mass ('mg')
+        or 'x' for a dilution factor. Leave it out for values the user entered.
+
     Returns
     -------
     str
-        Formatted number as string (e.g., "5.23" or "250")
-        
+        Formatted number, never in scientific notation.
+
     Examples
     --------
-    >>> format_number(5.234567, 'µl')
-    '5.23'
-    >>> format_number(25.789, 'µl')
-    '25.8'
-    >>> format_number(499.123, 'µl')
+    >>> format_number(5.234567, 'µL')
+    '5.24'
+    >>> format_number(123.45, 'µL')
+    '123.4'
+    >>> format_number(499.123, 'µL')
     '499'
-    >>> format_number(0.00123, 'mg')
-    '0.0012'
-    
+    >>> format_number(0.0149, 'mg')
+    '0.0149'
+    >>> format_number(180.16)
+    '180.16'
+
     Notes
     -----
-    Precision rules based on pipette accuracy:
-    - P1000 (100-1000 µl): ±1 µl → round to integer for values >100
-    - P200 (20-200 µl): ±0.2 µl → 1 decimal for values 10-100
-    - P20 (2-20 µl): ±0.02 µl → 2 decimals for values <10
+    Volumes are rounded to a step that can be set on the pipette:
+
+    - up to 2 µL (P2): 0.01 µL
+    - up to 20 µL (P20): 0.02 µL
+    - up to 200 µL (P200): 0.2 µL
+    - above 200 µL (P1000): 1 µL
+
+    Volumes below 0.2 µL cannot be pipetted directly and keep three significant
+    digits, see `pipetting_note`. From 1 mL in mL or L, four digits are kept.
     """
-    # Handle zero or None
     if value is None or value == 0:
         return "0"
-    
-    abs_value = abs(value)
-    
-    # For very small numbers (< 0.01), use scientific notation or 4 decimals
-    if abs_value < 0.01:
-        # Keep 4 significant figures
-        formatted = f"{value:.4g}"
-    # Small values (< 10): 2 decimal places
-    elif abs_value < 10:
-        formatted = f"{value:.2f}"
-    # Medium values (10-100): 1 decimal place
-    elif abs_value < 100:
-        formatted = f"{value:.1f}"
-    # Large values (≥ 100): no decimal places
+
+    # 12 digits remove floating point noise such as 0.30000000000000004
+    exact = Decimal(f"{abs(value):.12g}")
+
+    if unit in MICROLITRES_PER_UNIT:
+        rounded = _round_volume(exact, unit)
+    elif unit == "mg":
+        rounded = _round_mass(exact)
+    elif unit == "x":
+        rounded = _round_significant(exact, 4) if exact < 1000 else exact.quantize(Decimal(1), ROUND_HALF_UP)
     else:
-        formatted = f"{value:.0f}"
-    
-    # Remove trailing zeros and unnecessary decimal points
-    # "5.20" → "5.2" → done
-    # "5.00" → "5.0" → "5"
-    if '.' in formatted:
-        formatted = formatted.rstrip('0').rstrip('.')
-    
-    return formatted
+        rounded = exact
+
+    text = f"{rounded:f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return f"-{text}" if value < 0 else text
+
+
+def pipetting_note(volume, unit):
+    """
+    Return a warning if a volume is too small for a standard pipette.
+
+    Parameters
+    ----------
+    volume : float
+        Volume to pipette.
+    unit : str
+        Unit of the volume ('µL', 'mL' or 'L').
+
+    Returns
+    -------
+    str
+        The warning, or an empty string if the volume can be pipetted.
+    """
+    if not volume or unit not in MICROLITRES_PER_UNIT:
+        return ""
+    volume_ul = Decimal(f"{volume:.12g}") * MICROLITRES_PER_UNIT[unit]
+    if volume_ul >= SMALLEST_PIPETTE_VOLUME_UL:
+        return ""
+    return (
+        f"{format_number(volume, unit)} {unit} is below the range of a standard pipette "
+        f"({SMALLEST_PIPETTE_VOLUME_UL} µL). Make an intermediate dilution first."
+    )
 
 
 def validate_decimal_input(input_string):
@@ -161,46 +238,34 @@ def format_result_with_unit(value, unit):
     formatted_number = format_number(value, unit)
     return f"{formatted_number} {unit}"
 
+
 def convert_to_readable_unit(value, current_unit):
     """
-    Convert volume to more readable unit if too small.
-    
-    For example: 0.5 µL stays as µL, but 0.0005 mL becomes 0.5 µL
-    
+    Convert a volume below 1 mL to µL, and a volume below 1 L to mL.
+
     Parameters
     ----------
     value : float
-        The volume value
+        The volume value.
     current_unit : str
-        Current unit ('L', 'mL', 'µL')
-    
+        Current unit ('L', 'mL', 'µL').
+
     Returns
     -------
     tuple
         (converted_value, new_unit)
-    
+
     Examples
     --------
     >>> convert_to_readable_unit(0.0005, 'mL')
     (0.5, 'µL')
+    >>> convert_to_readable_unit(0.05, 'L')
+    (50.0, 'mL')
     >>> convert_to_readable_unit(500, 'µL')
     (500, 'µL')
     """
-    # Conversion factors
-    conversions = {
-        'L': {'mL': 1000, 'µL': 1000000},
-        'mL': {'µL': 1000, 'L': 0.001},
-        'µL': {'mL': 0.001, 'L': 0.000001}
-    }
-    
-    # If value is very small, convert to smaller unit
-    if current_unit == 'L' and value < 0.001:  # Less than 1 mL
-        if value < 0.000001:  # Less than 1 µL
-            return (value * 1000000, 'µL')
-        else:
-            return (value * 1000, 'mL')
-    elif current_unit == 'mL' and value < 1:  # Less than 1 mL
-        return (value * 1000, 'µL')
-    
-    # Otherwise return as-is
-    return (value, current_unit)    
+    if current_unit == "L" and value < 1:
+        value, current_unit = value * 1000, "mL"
+    if current_unit == "mL" and value < 1:
+        value, current_unit = value * 1000, "µL"
+    return (value, current_unit)
