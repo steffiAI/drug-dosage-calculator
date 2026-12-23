@@ -2,6 +2,7 @@
 
 A Python GUI application for calculation of stock and working dilutions. This tool helps researchers quickly calculate the exact amounts needed to prepare stock solutions from powder and dilute stock solutions to working concentrations.
 
+[![DOI](https://zenodo.org/badge/github/1093094498.svg)](https://doi.org/10.5281/zenodo.25572720)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)]()
@@ -162,8 +163,8 @@ MIT License - See [LICENSE](LICENSE) file for details
 If you use this tool in your research, please cite it. Click **"Cite this repository"** in the right sidebar of this page to get the citation in APA or BibTeX format (from [CITATION.cff](CITATION.cff)).
 
 ```
-Strasser, S. Drug Concentration Calculator.
-https://github.com/steffiAI/drug-dosage-calculator
+Strasser, S. (2026). Drug Concentration Calculator [Computer software]. Zenodo.
+https://doi.org/10.5281/zenodo.25572720
 ```
 
 ## Contact
